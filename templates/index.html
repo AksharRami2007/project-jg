@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Spam Email Detector</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Google Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #6a11cb, #2575fc);
+      --card-bg: rgba(255, 255, 255, 0.15);
+      --card-text: #ffffff;
+      --textarea-bg: rgba(255, 255, 255, 0.9);
+      --textarea-text: #000000;
+      --button-bg: #00ffcc;
+      --button-text: #333333;
+    }
+
+    body.dark {
+      --bg-gradient: linear-gradient(135deg, #000428, #004e92);
+      --card-bg: rgba(0, 0, 0, 0.6);
+      --card-text: #f5f5f5;
+      --textarea-bg: rgba(20, 20, 20, 0.9);
+      --textarea-text: #ffffff;
+      --button-bg: #ffcc00;
+      --button-text: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg-gradient);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--card-text);
+      transition: background 0.4s ease;
+      padding: 10px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 20px;
+      padding: 25px 22px 28px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .icon-envelope {
+      width: 40px;
+      height: 28px;
+      border-radius: 6px;
+      border: 2px solid #ffffff;
+      position: relative;
+      overflow: hidden;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .icon-envelope::before,
+    .icon-envelope::after {
+      content: "";
+      position: absolute;
+      width: 120%;
+      height: 2px;
+      background: #ffffff;
+      left: -10%;
+    }
+
+    .icon-envelope::before {
+      top: 50%;
+      transform: rotate(25deg);
+    }
+
+    .icon-envelope::after {
+      top: 50%;
+      transform: rotate(-25deg);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      margin-top: 4px;
+      font-size: 12px;
+      opacity: 0.9;
+    }
+
+    .theme-toggle {
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: transparent;
+      color: #fff;
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .theme-toggle:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: scale(1.03);
+    }
+
+    label {
+      font-size: 13px;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      padding: 14px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      resize: vertical;
+      background: var(--textarea-bg);
+      color: var(--textarea-text);
+      transition: box-shadow 0.3s, background 0.3s, color 0.3s;
+    }
+
+    textarea::placeholder {
+      color: #777;
+    }
+
+    textarea:focus {
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+    }
+
+    .bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 12px;
+      opacity: 0.95;
+    }
+
+    .examples {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+    }
+
+    .pill:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px;
+      font-size: 15px;
+      border: none;
+      background: var(--button-bg);
+      color: var(--button-text);
+      cursor: pointer;
+      border-radius: 10px;
+      transition: 0.3s;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    button[type="submit"]:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    button[type="submit"].loading {
+      opacity: 0.8;
+      cursor: wait;
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(0, 0, 0, 0.2);
+      border-top-color: rgba(0, 0, 0, 0.7);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result {
+      margin-top: 18px;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 16px;
+      text-align: center;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .spam {
+      background: #ff4d4d;
+      color: #fff;
+    }
+
+    .ham {
+      background: #4dff88;
+      color: #003300;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 18px 16px 22px;
+        border-radius: 16px;
+      }
+
+      h1 {
+        font-size: 18px;
+      }
+
+      .subtitle {
+        font-size: 11px;
+      }
+
+      textarea {
+        height: 160px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div class="title-wrap">
+      <div class="icon-envelope"></div>
+      <div>
+        <h1>AI Spam Email Detector</h1>
+        <div class="subtitle">Paste any email text and let AI decide 🚀</div>
+      </div>
+    </div>
+    <button type="button" class="theme-toggle" id="themeToggle">
+      <span id="themeIcon">🌙</span>
+      <span id="themeText">Dark</span>
+    </button>
+  </div>
+
+  <form method="POST" id="spamForm">
+    <label for="email_text"><b>Email Content</b></label>
+    <textarea
+      name="email_text"
+      id="email_text"
+      placeholder="Example: Congratulations! You have won a lottery of 1,00,000 rupees. Click this link to claim your prize..."
+    ></textarea>
+
+    <div class="bottom-row">
+      <div id="charCount">0 characters</div>
+      <div>Model: Naive Bayes (TF-IDF)</div>
+    </div>
+
+    <div class="examples">
+      <span class="pill" data-type="spam">Fill spam example</span>
+      <span class="pill" data-type="ham">Fill normal email</span>
+    </div>
+
+    <button type="submit" id="submitBtn">
+      <span id="btnText">Check Spam</span>
+    </button>
+  </form>
+
+  {% if prediction %}
+    <div class="result {% if 'NOT' in prediction %}ham{% else %}spam{% endif %}">
+      {{ prediction }}
+    </div>
+  {% endif %}
+</div>
+
+<script>
+  // Theme toggle
+  const themeToggle = document.getElementById("themeToggle");
+  const themeIcon = document.getElementById("themeIcon");
+  const themeText = document.getElementById("themeText");
+
+  themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    const isDark = document.body.classList.contains("dark");
+    themeIcon.textContent = isDark ? "☀️" : "🌙";
+    themeText.textContent = isDark ? "Light" : "Dark";
+  });
+
+  // Character counter
+  const textarea = document.getElementById("email_text");
+  const charCount = document.getElementById("charCount");
+
+  function updateCharCount() {
+    const len = textarea.value.length;
+    charCount.textContent = len + " characters";
+  }
+
+  textarea.addEventListener("input", updateCharCount);
+  updateCharCount();
+
+  // Example pills -> autofill text
+  const pills = document.querySelectorAll(".pill");
+  pills.forEach(pill => {
+    pill.addEventListener("click", () => {
+      const type = pill.getAttribute("data-type");
+      if (type === "spam") {
+        textarea.value = "Congratulations! You have been selected as the lucky winner of ₹5,00,000. Click the link below and provide your bank details to receive the money immediately!";
+      } else {
+        textarea.value = "Dear team, this is a reminder that our meeting is scheduled tomorrow at 11:00 AM to discuss the project status. Please be on time and bring your progress updates.";
+      }
+      updateCharCount();
+      textarea.focus();
+    });
+  });
+
+  // Submit button loading state
+  const form = document.getElementById("spamForm");
+  const submitBtn = document.getElementById("submitBtn");
+  const btnText = document.getElementById("btnText");
+
+  form.addEventListener("submit", () => {
+    submitBtn.classList.add("loading");
+    btnText.textContent = "Checking...";
+    const spinner = document.createElement("div");
+    spinner.className = "spinner";
+    submitBtn.prepend(spinner);
+  });
+</script>
+
+</body>
+</html>
+
